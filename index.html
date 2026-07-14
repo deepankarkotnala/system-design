@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Design Portal — Interview Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['ui-monospace', 'Cascadia Code', 'SFMono-Regular', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .CodeMirror {
+      height: auto; min-height: 220px;
+      font-family: ui-monospace, 'Cascadia Code', SFMono-Regular, Consolas, monospace;
+      font-size: 13.5px; line-height: 1.6;
+      border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 8px 4px; background: #fafbfc;
+    }
+    .CodeMirror-focused { border-color: #a5b4fc; box-shadow: 0 0 0 3px rgba(99,102,241,.08); }
+    .CodeMirror-gutters { background: transparent; border-right: 1px solid #eef2f7; }
+    .CodeMirror-linenumber { color: #cbd5e1; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 6px; }
+    ::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+    .fade-in { animation: fadeIn .18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px);} to { opacity: 1; transform: none;} }
+    .sd-flow-line { stroke-dasharray: 8 9; animation: sdDash 2.4s linear infinite; }
+    .sd-node { transform-box: fill-box; transform-origin: center; animation: sdPulse 3.2s ease-in-out infinite; }
+    .sd-delay-1 { animation-delay: .35s; }
+    .sd-delay-2 { animation-delay: .7s; }
+    .sd-delay-3 { animation-delay: 1.05s; }
+    .sd-packet { filter: drop-shadow(0 2px 4px rgb(79 70 229 / .35)); }
+    @keyframes sdDash { to { stroke-dashoffset: -34; } }
+    @keyframes sdPulse { 0%, 100% { opacity: .86; transform: scale(.985); } 50% { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in, .sd-flow-line, .sd-node { animation: none !important; }
+      .sd-packet { display: none; }
+    }
+    .prose-sd h1:first-child { margin-top: 0; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <div class="flex min-h-screen">
+    <aside class="w-64 shrink-0 hidden md:flex flex-col border-r border-slate-200 bg-white sticky top-0 h-screen overflow-y-auto">
+      <div class="px-5 py-5 border-b border-slate-100">
+        <a href="#/dashboard" class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white grid place-items-center font-bold text-sm">SD</span>
+          <div>
+            <div class="font-semibold text-[15px] leading-tight">System Design</div>
+            <div class="text-[11px] text-slate-400">Interview prep portal</div>
+          </div>
+        </a>
+      </div>
+      <nav class="flex-1 px-3 py-4 space-y-0.5" id="sidebar-nav"></nav>
+      <div class="px-5 py-4 border-t border-slate-100 text-[11px] text-slate-400">
+        Progress saved in this browser.<br/>Use Export for backups.
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="flex items-center gap-3 px-4 md:px-8 h-14">
+          <a href="#/dashboard" class="md:hidden w-7 h-7 rounded-md bg-indigo-600 text-white grid place-items-center font-bold text-xs">SD</a>
+          <div class="relative flex-1 max-w-md">
+            <input id="search" type="text" placeholder="Search topics & problems…  ( / )"
+              class="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-slate-50 text-sm placeholder:text-slate-400 focus:outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100" />
+            <svg class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <div class="flex-1"></div>
+          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 mr-1" id="topbar-progress"></div>
+          <button id="btn-export" class="h-9 px-3 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-300">Export</button>
+          <label class="h-9 px-3 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:border-slate-300 cursor-pointer grid place-items-center">
+            Import<input id="btn-import" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </header>
+
+      <main id="app" class="flex-1 px-4 md:px-8 py-6 max-w-5xl w-full mx-auto"></main>
+
+      <footer class="px-8 py-6 text-center text-[11px] text-slate-300">
+        Interview-focused system design · Python examples run in your browser via Pyodide
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-slate-800 text-white text-sm shadow-lg"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

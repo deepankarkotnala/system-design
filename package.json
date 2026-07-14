@@ -1,0 +1,9 @@
+{
+  "name": "system-design-portal",
+  "version": "1.0.0",
+  "description": "Interview-focused system design study portal with Python examples, progress tracking, practice mode, and flashcards.",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8000"
+  }
+}
